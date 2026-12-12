@@ -21,7 +21,7 @@ the tables, backfills the history on first start and appends one value per tag e
 | Fuuz | [fuuz/](fuuz/README.md): HTTP Client device `simsHistorian`, 6 System flows. [fuuz-edge/](fuuz-edge/README.md): edge data reduction (edge flow aggregating `tag_raw` every 5 minutes, data model `SimsEdgeAggregate`) |
 
 ```powershell
-cd sims; docker compose -f apps/historian/docker-compose.yml up -d --build
+cd sims; docker compose up -d --build            # from source, on the plant-floor network
 # about 10 s after QuestDB is healthy the feeder reports "ready" on http://localhost:7124/status
 ```
 

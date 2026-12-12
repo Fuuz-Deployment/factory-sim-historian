@@ -1,11 +1,11 @@
-# Plant historian. Runs alone:  docker compose -f apps/historian/docker-compose.yml up -d --build   (from sims/)
+# Plant historian. Runs alone:  docker compose up -d --build   (from source, for development; the installer uses install/docker-compose.yml)
 #
 # On plant-floor at 172.30.0.124, after the business systems (sap-ecc .121, sap-odata-mock .122, sap-s4hana .123):
 # QuestDB 10.0.1 with HTTP (web console, REST /exec SQL, /write line protocol) on :9000 (host 9124), PostgreSQL wire
 # on :8812 (host 8824) and line protocol over TCP on :9009 (host 9224). The feeder (172.30.0.125, status on host
 # 7124) fills 28 days of 1-minute history from three simulated plants on first start and appends a value per tag
 # every minute after that. Logon admin / quest (QuestDB's defaults; sim only). History survives restarts in the
-# historian-data volume; `docker compose -f apps/historian/docker-compose.yml down -v` throws it away.
+# historian-data volume; `docker compose down -v` throws it away.
 
 services:
   # One shot, before QuestDB: QuestDB wants vm.max_map_count >= 1048576 and its console shows a warning below that.
@@ -60,11 +60,11 @@ services:
     restart: unless-stopped
 
   historian-feeder:
-    build: { context: ../.., dockerfile: apps/historian/Dockerfile }
-    image: plant-sim/historian-feeder:0.1.0
+    build: .
+    image: plant-sim-historian:dev
     hostname: historian-feeder
     environment:
-      SIM_ALLOWED_ORIGINS: ${SIM_ALLOWED_ORIGINS:-}   # core/API.md § Access
+      SIM_ALLOWED_ORIGINS: ${SIM_ALLOWED_ORIGINS:-}   # @fuuz-sims/sdk core/API.md § Access
       SIM_API_TOKEN: ${SIM_API_TOKEN:-}
       QDB_URL: http://historian:9000
       QDB_USER: ${HISTORIAN_USER:-admin}
@@ -86,12 +86,12 @@ services:
   # (~960 rows/s) into QuestDB table tag_raw, kept HF_TTL_HOURS (QuestDB TTL drops older hourly partitions).
   # Same image as the feeder, another entry point. Status on host 7127.
   historian-hf:
-    build: { context: ../.., dockerfile: apps/historian/Dockerfile }
-    image: plant-sim/historian-feeder:0.1.0
+    build: .
+    image: plant-sim-historian:dev
     hostname: historian-hf
     command: ["node", "src/hf-feeder.mjs"]
     environment:
-      SIM_ALLOWED_ORIGINS: ${SIM_ALLOWED_ORIGINS:-}   # core/API.md § Access
+      SIM_ALLOWED_ORIGINS: ${SIM_ALLOWED_ORIGINS:-}   # @fuuz-sims/sdk core/API.md § Access
       SIM_API_TOKEN: ${SIM_API_TOKEN:-}
       QDB_URL: http://historian:9000
       QDB_USER: ${HISTORIAN_USER:-admin}
