@@ -18,7 +18,7 @@ the tables, backfills the history on first start and appends one value per tag e
 | Feeder status | `http://localhost:7124/status` (backfill progress, last minute written), `/health`, `/catalog`; high-rate feeder `http://localhost:7127/status`, `/tags` |
 | History | 3 sites, 41 tags, 1-minute samples, the last 24 hours plus live minutes; events (alarms, stops, communication losses). QuestDB keeps a day (TTL, `HISTORIAN_TTL_HOURS`), so the database stays small however long it runs |
 | High-rate edge data | 96 condition-monitoring tags at 10 Hz (~960 rows/s) in `tag_raw`, kept 4 hours ([below](#high-rate-edge-data)) |
-| Fuuz | [fuuz/](fuuz/README.md): HTTP Client device `simsHistorian`, 6 System flows. [fuuz-edge/](fuuz-edge/README.md): edge data reduction (edge flow aggregating `tag_raw` every 5 minutes, data model `SimsEdgeAggregate`) |
+| Fuuz | [fuuz/](https://github.com/Fuuz-Deployment/fuuz-plant-sim/tree/main/sims/apps/historian/fuuz/README.md): HTTP Client device `simsHistorian`, 6 System flows. [fuuz-edge/](https://github.com/Fuuz-Deployment/fuuz-plant-sim/tree/main/sims/apps/historian/fuuz-edge/README.md): edge data reduction (edge flow aggregating `tag_raw` every 5 minutes, data model `SimsEdgeAggregate`) |
 
 ```powershell
 cd sims; docker compose up -d --build            # from source, on the plant-floor network
@@ -125,7 +125,7 @@ packages reach their on-premise systems:
 Reads are `HTTPRequest` `GET /exec?query=<url-encoded SQL>` (answer `{ columns, dataset, count }`); writes are
 `POST /write` with line-protocol text, for example
 `tag_history,site=BARDSTOWN,asset=FV1,tag=FV1.Temperature,unit=degC,quality=GOOD,source=fuuz value=31.4 1796104800000000000`
-(answer 204). The [package's flows](fuuz/README.md) wrap both: `simsHistorianTags`, `History`, `Latest`, `Events`,
+(answer 204). The [package's flows](https://github.com/Fuuz-Deployment/fuuz-plant-sim/tree/main/sims/apps/historian/fuuz/README.md) wrap both: `simsHistorianTags`, `History`, `Latest`, `Events`,
 `Query` and `Write`.
 
 **The exercise, in short:** create (or install) the device; run `simsHistorianTags` and `simsHistorianHistory` for
@@ -146,7 +146,7 @@ verified here, so the package does not use it. A **Microsoft SQL / PostgreSQL** 
 ## High-rate edge data
 
 For the scenario **"slow edge data down with edge flows, then historize it in the cloud"**
-([fuuz-edge/](fuuz-edge/README.md)).
+([fuuz-edge/](https://github.com/Fuuz-Deployment/fuuz-plant-sim/tree/main/sims/apps/historian/fuuz-edge/README.md)).
 
 The `historian-hf` container runs the same image as the feeder, with another entry point (`src/hf-feeder.mjs`). It
 writes condition-monitoring data from SPARTANBURG into its own table, `tag_raw`, at a rate no one would send to the
