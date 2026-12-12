@@ -1,0 +1,24 @@
+{
+  "name": "factory-sim-historian",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An on-premise plant historian (QuestDB) pre-filled with weeks of 1-minute history from the distillery, dairy and auto plant simulators, plus a feeder that keeps appending, and a Fuuz package (HTTP Client device + System flows) to read history from it and write values into it.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "catalog": "node tools/make-catalog.mjs",
+    "start": "node src/feeder.mjs",
+    "test": "node --test --test-reporter=spec \"test/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@fuuz-sims/sdk": "https://github.com/Fuuz-Deployment/factory-sim-sdk/releases/download/v1.0.2/fuuz-sims-sdk-1.0.2.tgz"
+  },
+  "dependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Fuuz-Deployment/factory-sim-historian"
+  }
+}
