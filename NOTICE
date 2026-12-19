@@ -1,12 +1,13 @@
 historian
 Copyright 2026 the fuuz-plant-sim authors
 
-The historian is QuestDB (https://github.com/questdb/questdb), run unmodified from the official image
-questdb/questdb:10.0.1, licensed under the Apache License, Version 2.0. QuestDB is a trademark of QuestDB Ltd.
-This app does not bundle or modify it.
+The historian runs InfluxDB 3 Core (https://github.com/influxdata/influxdb), licensed under the MIT License or the
+Apache License, Version 2.0, at the user's choice. On its first start it downloads the official release archive for
+the computer from InfluxData (dl.influxdata.com; version and SHA-256 in src/influxdb-release.json) and runs it
+unmodified. This repository does not include or modify it. InfluxDB is a trademark of InfluxData Inc.
 
-The feeder, the history model, the Fuuz package and the tests (src/, tools/, fuuz/, test/) are this project's own
-code and have no runtime npm dependencies. The tests use jsonata (MIT, https://github.com/jsonata-js/jsonata) as a
+The feeders, the history model, the Fuuz package flows and the tests (src/, tools/, fuuz/, test/) are this project's
+own code and have no runtime npm dependencies. The tests use jsonata (MIT, https://github.com/jsonata-js/jsonata) as a
 development dependency.
 
 The tag catalog (catalog/tags.json) is generated from this repository's own simulator presets

@@ -12,9 +12,9 @@ export const TZ_OFFSET_MIN = -300;
 export const TZ_LABEL = 'UTC-5 (US Eastern standard time, no DST)';
 
 export const SITES = [
-  { site: 'BARDSTOWN', app: 'modbus-distillery', preset: 'acme-bardstown', protocol: 'Modbus TCP', endpoint: '172.30.0.93:502', title: 'ACME Distilling, Bardstown KY (bourbon distillery)' },
-  { site: 'DETROIT', app: 'opcua-food-plant', preset: 'dairy-plant', protocol: 'OPC UA', endpoint: 'opc.tcp://172.30.0.11:4840', title: 'Dairy plant, Detroit MI (fluid milk)' },
-  { site: 'SPARTANBURG', app: 'mqtt-auto-plant', preset: 'acme-spartanburg', protocol: 'MQTT (UNS JSON / Sparkplug B)', endpoint: '172.30.0.95:1883', title: 'ACME Motors, Spartanburg SC (vehicle assembly)' }
+  { site: 'BARDSTOWN', app: 'modbus-distillery', preset: 'acme-bardstown', protocol: 'Modbus TCP', endpoint: 'localhost:5593', title: 'ACME Distilling, Bardstown KY (bourbon distillery)' },
+  { site: 'DETROIT', app: 'opcua-food-plant', preset: 'dairy-plant', protocol: 'OPC UA', endpoint: 'opc.tcp://localhost:4841', title: 'Dairy plant, Detroit MI (fluid milk)' },
+  { site: 'SPARTANBURG', app: 'mqtt-auto-plant', preset: 'acme-spartanburg', protocol: 'MQTT (UNS JSON / Sparkplug B)', endpoint: 'localhost:1883', title: 'ACME Motors, Spartanburg SC (vehicle assembly)' }
 ];
 
 const WEEKDAYS = [1, 2, 3, 4, 5];

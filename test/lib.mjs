@@ -1,87 +1,77 @@
 /*
- * Test helpers: the catalog and model, a historian backend filled with a known stretch of history, and the HTTP
- * Client device's $executeDeviceFunction for the Fuuz package's transforms.
+ * Test helpers: the catalog and model, a real InfluxDB 3 filled with a known stretch of history, and the HTTP Client
+ * device's $executeDeviceFunction for the Fuuz package's transforms.
  *
- * Backends:
- *   stub      test/stub.mjs, in-process (always)
- *   questdb   a real QuestDB: HISTORIAN_TEST_URL=http://host:9000 (with HISTORIAN_TEST_USER / _PASSWORD, default
- *             admin / quest), or HISTORIAN_E2E=1 to start questdb/questdb:10.0.1 in Docker for the run and remove it
+ * The InfluxDB (opt-in, test/influxdb.e2e.test.mjs; `npm run test:e2e`):
+ *   HISTORIAN_E2E=1        start InfluxDB 3 Core the way the historian does (src/influxdb-server.mjs: the pinned release,
+ *                          downloaded once into HISTORIAN_TEST_CACHE, default <tmp>/factory-sim-historian-influxdb3,
+ *                          and checked), on a free port with an empty data folder, and stop it afterwards
+ *   HISTORIAN_TEST_URL     use a running InfluxDB 3 instead (no token); ITS historian databases are deleted and refilled
  */
-import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
 import { createModel, minuteOf } from '../src/model.mjs';
 import { loadCatalog, fill } from '../src/feeder.mjs';
-import { questdb } from '../src/questdb.mjs';
-import { ensureSchema, walApplied, tagRows } from '../src/schema.mjs';
-import { startStub, writeIlp } from './stub.mjs';
+import { influxdb } from '../src/influxdb.mjs';
+import { startInfluxdb } from '../src/influxdb-server.mjs';
+import { ensureSchema } from '../src/schema.mjs';
 
 export const catalog = loadCatalog();
 export const SEED = '20261203';
 export const model = createModel({ catalog, seed: SEED });
-/* the history the backends hold: Tuesday 2026-11-24 to Friday 2026-11-27 (UTC): FV2's cooling failure on the 24th, the rickhouse sensors' communication loss on the 27th */
+/* the history the backend holds: Tuesday 2026-11-24 to Friday 2026-11-27 (UTC): FV2's cooling failure on the 24th, the rickhouse sensors' communication loss on the 27th */
 export const FROM = '2026-11-24T00:00:00.000Z', TO = '2026-11-28T00:00:00.000Z';
 export const M0 = minuteOf(Date.parse(FROM)), M1 = minuteOf(Date.parse(TO));
-export const IMAGE = 'questdb/questdb:10.0.1';
 
-export async function stubBackend() {
-  const s = await startStub();
-  const sink = { write: async lines => { writeIlp(s.db, lines.join('\n')); } };
-  await fill(sink, model, M0, M1);
-  s.db.tags = tagRows(catalog);
-  return { name: 'stub', url: s.url, user: 'admin', password: 'quest', settle: async () => {}, stop: s.close, raw: s };
-}
+export const influxWanted = () => (process.env.HISTORIAN_TEST_URL ? 'url' : process.env.HISTORIAN_E2E === '1' ? 'start' : null);
 
-const docker = (...a) => execFileSync('docker', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+export const freePort = () => new Promise((resolve, reject) => {
+  const s = net.createServer().once('error', reject).listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); });
+});
 
-export function questdbWanted() {
-  if (process.env.HISTORIAN_TEST_URL) { return 'url'; }
-  if (process.env.HISTORIAN_E2E === '1') {
-    try { docker('version', '--format', '{{.Server.Version}}'); return 'docker'; } catch { return null; }
+/* an InfluxDB to test against: { url, idb, dataDir, stop } (history not filled) */
+export async function influxServer() {
+  if (process.env.HISTORIAN_TEST_URL) {
+    const idb = influxdb({ url: process.env.HISTORIAN_TEST_URL });
+    return { url: idb.url, idb, stop: async () => {} };
   }
-  return null;
-}
-
-export async function questdbBackend() {
-  const how = questdbWanted();
-  let url = process.env.HISTORIAN_TEST_URL, name = null;
-  const user = process.env.HISTORIAN_TEST_USER ?? 'admin', password = process.env.HISTORIAN_TEST_PASSWORD ?? 'quest';
-  if (how === 'docker') {
-    name = `historian-test-${process.pid}`;
-    docker('run', '-d', '--rm', '--name', name, '-p', '127.0.0.1::9000', '-e', `QDB_HTTP_USER=${user}`, '-e', `QDB_HTTP_PASSWORD=${password}`,
-      '-e', 'QDB_TELEMETRY_ENABLED=false', '-e', 'QDB_CAIRO_WAL_ENABLED_DEFAULT=true', IMAGE);
-    url = 'http://' + docker('port', name, '9000/tcp').split('\n')[0].replace('0.0.0.0', '127.0.0.1');
-  }
-  const qdb = questdb({ url, user, password });
-  /* while Docker's port proxy holds the first connections, nothing else keeps node's event loop alive */
-  const alive = setInterval(() => {}, 1000);
-  try { return await fillBackend(qdb, url, user, password, name); } finally { clearInterval(alive); }
-}
-
-async function fillBackend(qdb, url, user, password, name) {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'historian-test-'));
+  const binDir = process.env.HISTORIAN_TEST_CACHE || path.join(os.tmpdir(), 'factory-sim-historian-influxdb3');
+  const srv = await startInfluxdb({ dataDir, binDir, port: await freePort(), bind: '127.0.0.1', log: m => console.log(`# ${m}`) });
+  const idb = influxdb({ url: srv.url });
   const until = Date.now() + 60000;
-  while (!(await qdb.ping())) {
-    if (Date.now() > until) { if (name) { docker('rm', '-f', name); } throw new Error(`QuestDB at ${url} did not answer`); }
-    await new Promise(r => setTimeout(r, 500));
+  while (!(await idb.ping())) {
+    if (Date.now() > until || srv.exited()) { srv.stop(); throw new Error(`InfluxDB at ${srv.url} did not answer: ${srv.tail.slice(-5).join(' | ')}`); }
+    await new Promise(r => setTimeout(r, 300));
   }
-  await ensureSchema(qdb, catalog, { reset: true });
-  await fill(qdb, model, M0, M1);
-  await walApplied(qdb);
   return {
-    name: 'questdb', url, user, password, qdb, settle: () => walApplied(qdb),
-    stop: async () => { if (name) { try { docker('rm', '-f', name); } catch { /* gone */ } } }
+    url: srv.url, idb, dataDir, srv,
+    stop: async () => { srv.stop(); await new Promise(r => setTimeout(r, 500)); try { fs.rmSync(dataDir, { recursive: true, force: true }); } catch { /* still held */ } }
   };
+}
+
+/* ... filled with FROM..TO, kept forever (no retention) */
+export async function influxBackend() {
+  const s = await influxServer();
+  await ensureSchema(s.idb, catalog, { reset: true, ttlHours: 0 });
+  await fill(s.idb, model, M0, M1);
+  return { name: 'influxdb', ...s, settle: async () => {} };
 }
 
 /*
  * $executeDeviceFunction for the package's transforms, served the way the HTTP Client driver does it: a real HTTP
  * request to the backend with the device's headers (baseUrl replaced by the backend's address) and the request's
  * own headers on top; a string body is sent as-is. calls collects "METHOD /path"; unreachable answers every call
- * with a driver error.
+ * with a driver error; status answers every call with that HTTP status (e.g. 401).
  */
-export function httpClientDevice(base, dev, { calls = [], unreachable = false } = {}) {
+export function httpClientDevice(base, dev, { calls = [], unreachable = false, status = null } = {}) {
   return async ({ deviceId, functionId, request }) => {
     if (deviceId !== dev.id || functionId !== 'HTTPRequest') { return { error: { message: `unexpected device call ${deviceId}/${functionId}` } }; }
     calls.push(`${request.type} ${request.path.split('?')[0]}`);
     if (unreachable) { return { error: { message: `connect ECONNREFUSED ${new URL(dev.configuration.baseUrl).host}` } }; }
+    if (status) { return { response: { statusCode: status, statusText: '', headers: {}, body: '{"error":"unauthorized"}' } }; }
     const url = new URL(request.path, base).href;
     const r = await fetch(url, { method: request.type, headers: { ...dev.configuration.headers, ...request.headers }, body: request.data });
     const headers = {};
