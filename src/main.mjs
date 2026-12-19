@@ -15,8 +15,9 @@
  *   UI_PORT             7124        the page (the fuuz-sim app sets it)
  *   STATE_FILE          .data/config.json   its folder is the data folder (the app sets it)
  *   HISTORIAN_DB_PORT   9124        InfluxDB's HTTP API (SQL, InfluxQL, line protocol)
- *   HISTORIAN_BIND      0.0.0.0     the address InfluxDB and the page listen on (the Fuuz gateway reaches them as
- *                                   host.docker.internal)
+ *   HISTORIAN_BIND      0.0.0.0     the address the page and InfluxDB's API listen on (the Fuuz gateway reaches them as
+ *                                   host.docker.internal); InfluxDB itself listens on loopback and this process
+ *                                   forwards HISTORIAN_DB_PORT to it
  *   HISTORIAN_URL       (none)      use this InfluxDB 3 instead of starting one
  *   HISTORIAN_INFLUXDB  (none)      the influxdb3 program to run instead of the downloaded one
  *   HF_STATUS_PORT      7127        the 10 Hz feeder's status (GET /status, /health, /tags); empty: none

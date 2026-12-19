@@ -9,13 +9,18 @@
  * the pinned one before anything is unpacked; a folder whose .verified file names that checksum is used as it is.
  * Unpacking uses the system tar (Windows 10 and later ship one in System32 that also reads .zip).
  *
- * The database files live in <dataDir>/influxdb-data. It runs without authentication (sim only) on bind:port, with
- * telemetry upload off. A guard process (src/guard.mjs) stops it if the historian is killed without a chance to clean
- * up, and a pid file lets the next start stop one that was left behind.
+ * The database files live in <dataDir>/influxdb-data. It runs without authentication (sim only) and with telemetry
+ * upload off, on a loopback port of its own; the historian forwards bind:port to that port (forward() below), so what
+ * the Fuuz gateway reaches is the historian's Node process, as with every other simulator. influxdb3 never listens
+ * beyond loopback, so a firewall that lets Node in needs no rule for an influxdb3 program in each data folder (Windows'
+ * blocks a program it was never asked about: every connection from a Docker engine in WSL). A guard process
+ * (src/guard.mjs) stops it if the historian is killed without a chance to clean up, and a pid file lets the next start
+ * stop one that was left behind.
  */
 import { spawn, execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -110,8 +115,9 @@ export async function startInfluxdb({ dataDir, binDir = dataDir, port = 9124, bi
   const exe = await locateInfluxdb({ dataDir: binDir, env, log });
   const pidFile = path.join(dataDir, 'influxdb3.pid');
   stopLeftover(pidFile, exe, log);
+  const inner = await freeLoopbackPort();
   const args = ['serve', '--node-id', 'historian', '--object-store', 'file', '--data-dir', path.join(dataDir, 'influxdb-data'),
-    '--http-bind', `${bind}:${port}`, '--without-auth', '--disable-telemetry-upload',
+    '--http-bind', `127.0.0.1:${inner}`, '--without-auth', '--disable-telemetry-upload',
     /* a write answers once it is in the WAL: 100 ms (InfluxData's advice for local disks) instead of 1 s per POST */
     '--wal-flush-interval', '100ms',
     /* the default (432 files, about 72 hours) is too few for HISTORY_TTL_HOURS 0 with 28 days of backfill */
@@ -128,11 +134,39 @@ export async function startInfluxdb({ dataDir, binDir = dataDir, port = 9124, bi
   guard.unref();
   let exited = null;
   child.once('exit', (code, signal) => { exited = { code, signal }; });
+  let fwd;
+  try { fwd = await forward({ port, bind, to: inner }); } catch (e) { try { child.kill('SIGKILL'); } catch { /* gone */ } try { process.kill(guard.pid); } catch { /* gone */ } throw e; }
   const stop = () => {
+    fwd.close();
     if (exited === null) { try { child.kill('SIGKILL'); } catch { /* gone */ } }
     try { process.kill(guard.pid); } catch { /* gone */ }
     try { fs.rmSync(pidFile, { force: true }); } catch { /* ignore */ }
   };
-  const host = bind === '0.0.0.0' || bind === '::' ? '127.0.0.1' : bind;
-  return { url: `http://${host}:${port}`, pid: child.pid, exe, version: RELEASE.version, child, tail, stop, exited: () => exited };
+  return { url: `http://127.0.0.1:${inner}`, pid: child.pid, port, innerPort: inner, exe, version: RELEASE.version, child, tail, stop, exited: () => exited };
+}
+
+/* a free TCP port on loopback, for influxdb3's own listener */
+export function freeLoopbackPort() {
+  return new Promise((resolve, reject) => {
+    const s = net.createServer().once('error', reject).listen({ port: 0, host: '127.0.0.1', exclusive: true }, () => { const { port } = s.address(); s.close(() => resolve(port)); });
+  });
+}
+
+/* bind:port -> 127.0.0.1:to, byte for byte (HTTP keep-alive and streaming answers included); close() ends every connection */
+export function forward({ port, bind = '0.0.0.0', to }) {
+  const conns = new Set();
+  const server = net.createServer(client => {
+    const up = net.connect({ host: '127.0.0.1', port: to });
+    conns.add(client); conns.add(up);
+    const end = () => { client.destroy(); up.destroy(); conns.delete(client); conns.delete(up); };
+    client.on('error', end); up.on('error', end); client.on('close', end); up.on('close', end);
+    client.pipe(up); up.pipe(client);
+  });
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen({ port, host: bind, exclusive: true }, () => {
+      server.off('error', reject);
+      resolve({ port: server.address().port, close: () => { server.close(); for (const c of conns) { c.destroy(); } conns.clear(); } });
+    });
+  });
 }

@@ -16,7 +16,7 @@ backfill the history on first start and append one value per tag every minute (a
 | Page | `http://localhost:7124/`: what runs where, row counts, the feeders' state; `/api/health`, `/api/status`, `/api/catalog` |
 | InfluxDB HTTP API | `http://localhost:9124`: SQL at `GET /api/v3/query_sql?db=…&q=…&format=json` (or POST), InfluxQL at `/api/v3/query_influxql`, line protocol at `POST /api/v3/write_lp?db=…&precision=nanosecond`, `/health`, `/ping`. From the Fuuz gateway (Docker): `http://host.docker.internal:9124` |
 | Databases | `historian` (`tag_history`, `events`), `historian_catalog` (`tags`), `historian_raw` (`tag_raw`, the 10 Hz edge data) |
-| Logon | none: the historian's InfluxDB runs with `--without-auth` (**sim only**); it listens on all interfaces (`HISTORIAN_BIND`) so the gateway can reach it |
+| Logon | none: the historian's InfluxDB runs with `--without-auth` (**sim only**). InfluxDB listens on a loopback port of its own and the historian forwards port 9124 on all interfaces (`HISTORIAN_BIND`) to it, so the gateway reaches it through the historian's Node process (a firewall needs no rule for `influxdb3`) |
 | High-rate feeder status | `http://localhost:7127/status`, `/health`, `/tags` |
 | History | 3 sites, 41 tags, 1-minute samples, the last 24 hours plus live minutes; events (alarms, stops, communication losses). The `historian` database keeps a day (retention, `HISTORY_TTL_HOURS`), so it stays small however long it runs |
 | High-rate edge data | 96 condition-monitoring tags at 10 Hz (~960 rows/s) in `tag_raw`, kept 4 hours ([below](#high-rate-edge-data)) |
@@ -224,7 +224,7 @@ The fuuz-sim app starts the historian with the `env` of [install/sim.json](insta
 | `UI_PORT` | `7124` | the page |
 | `STATE_FILE` | `.data/config.json` | its folder is the data folder: the InfluxDB program and its database files |
 | `HISTORIAN_DB_PORT` | `9124` | InfluxDB's HTTP API |
-| `HISTORIAN_BIND` | `0.0.0.0` | the address InfluxDB and the page listen on |
+| `HISTORIAN_BIND` | `0.0.0.0` | the address the page and InfluxDB's API (forwarded to InfluxDB on loopback) listen on |
 | `HISTORIAN_URL` | (none) | use this InfluxDB 3 instead of starting one (`HISTORIAN_TOKEN`: its token) |
 | `HISTORIAN_INFLUXDB` | (none) | the `influxdb3` program to run instead of downloading the pinned one |
 | `HISTORIAN_QUERY_FILE_LIMIT` | `20000` | InfluxDB's `--query-file-limit` (its default, 432 files, covers about 72 hours) |
