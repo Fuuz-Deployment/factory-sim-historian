@@ -4,8 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHfModel, HF_ASSETS, HF_SIGNALS } from '../src/hf-model.mjs';
-import { rawLine, hfDdl } from '../src/hf-feeder.mjs';
-import { parseIlp } from './stub.mjs';
+import { rawLine } from '../src/hf-feeder.mjs';
+import { parseIlp } from './lp.mjs';
 
 const m = createHfModel({ seed: '20261203' });
 const T0 = Date.parse('2026-12-01T10:00:00Z');
@@ -72,13 +72,12 @@ test('quality: a few BAD dropouts and some UNCERTAIN stretches, mostly GOOD', ()
   assert.ok(share('GOOD') > 0.97);
 });
 
-test('line protocol into tag_raw; the table is hourly, deduplicated and has a TTL', () => {
+test('line protocol into tag_raw: site, asset and tag are the identity, value, unit and quality fields', () => {
   const r = m.generate(T0, T0 + 100)[3];
   const l = rawLine(r);
-  assert.match(l, new RegExp(String.raw`^tag_raw,site=SPARTANBURG,asset=PL1-MAIN,tag=PL1-MAIN/BrgTempDE,unit=degC,quality=\w+ value=[\d.]+ ${T0}000000$`));
+  assert.match(l, new RegExp(String.raw`^tag_raw,site=SPARTANBURG,asset=PL1-MAIN,tag=PL1-MAIN/BrgTempDE value=[\d.]+,unit="degC",quality="\w+" ${T0}000000$`));
   const [p] = parseIlp(l);
   assert.equal(p.fields.value.v, r.value);
   assert.equal(p.ts, T0);
-  const ddl = hfDdl(4);
-  assert.match(ddl, /PARTITION BY HOUR TTL 4 HOURS WAL DEDUP UPSERT KEYS\(ts, tag\)/);
+  assert.deepEqual(Object.keys(p.tags), ['site', 'asset', 'tag']);
 });

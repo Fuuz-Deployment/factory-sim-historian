@@ -6,7 +6,7 @@
    "app": "modbus-distillery",
    "preset": "acme-bardstown",
    "protocol": "Modbus TCP",
-   "endpoint": "172.30.0.93:502",
+   "endpoint": "localhost:5593",
    "title": "ACME Distilling, Bardstown KY (bourbon distillery)"
   },
   {
@@ -14,7 +14,7 @@
    "app": "opcua-food-plant",
    "preset": "dairy-plant",
    "protocol": "OPC UA",
-   "endpoint": "opc.tcp://172.30.0.11:4840",
+   "endpoint": "opc.tcp://localhost:4841",
    "title": "Dairy plant, Detroit MI (fluid milk)"
   },
   {
@@ -22,7 +22,7 @@
    "app": "mqtt-auto-plant",
    "preset": "acme-spartanburg",
    "protocol": "MQTT (UNS JSON / Sparkplug B)",
-   "endpoint": "172.30.0.95:1883",
+   "endpoint": "localhost:1883",
    "title": "ACME Motors, Spartanburg SC (vehicle assembly)"
   }
  ],
@@ -55,7 +55,7 @@
     "app": "modbus-distillery",
     "preset": "acme-bardstown",
     "protocol": "Modbus TCP",
-    "endpoint": "172.30.0.93:502",
+    "endpoint": "localhost:5593",
     "address": "unit 1 input register 2 (float32)"
    }
   },
@@ -74,7 +74,7 @@
     "app": "modbus-distillery",
     "preset": "acme-bardstown",
     "protocol": "Modbus TCP",
-    "endpoint": "172.30.0.93:502",
+    "endpoint": "localhost:5593",
     "address": "unit 1 input register 16 (float32)"
    }
   },
@@ -106,7 +106,7 @@
     "app": "modbus-distillery",
     "preset": "acme-bardstown",
     "protocol": "Modbus TCP",
-    "endpoint": "172.30.0.93:502",
+    "endpoint": "localhost:5593",
     "address": "unit 1 input register 1102 (float32)"
    }
   },
@@ -138,7 +138,7 @@
     "app": "modbus-distillery",
     "preset": "acme-bardstown",
     "protocol": "Modbus TCP",
-    "endpoint": "172.30.0.93:502",
+    "endpoint": "localhost:5593",
     "address": "unit 1 input register 1132 (float32)"
    }
   },
@@ -170,7 +170,7 @@
     "app": "modbus-distillery",
     "preset": "acme-bardstown",
     "protocol": "Modbus TCP",
-    "endpoint": "172.30.0.93:502",
+    "endpoint": "localhost:5593",
     "address": "unit 1 input register 1162 (float32)"
    }
   },
@@ -189,7 +189,7 @@
     "app": "modbus-distillery",
     "preset": "acme-bardstown",
     "protocol": "Modbus TCP",
-    "endpoint": "172.30.0.93:502",
+    "endpoint": "localhost:5593",
     "address": "unit 1 input register 1106 (float32)"
    }
   },
@@ -208,7 +208,7 @@
     "app": "modbus-distillery",
     "preset": "acme-bardstown",
     "protocol": "Modbus TCP",
-    "endpoint": "172.30.0.93:502",
+    "endpoint": "localhost:5593",
     "address": "unit 1 input register 1104 (float32)"
    }
   },
@@ -227,7 +227,7 @@
     "app": "modbus-distillery",
     "preset": "acme-bardstown",
     "protocol": "Modbus TCP",
-    "endpoint": "172.30.0.93:502",
+    "endpoint": "localhost:5593",
     "address": "unit 1 input register 206 (float32)"
    }
   },
@@ -246,7 +246,7 @@
     "app": "modbus-distillery",
     "preset": "acme-bardstown",
     "protocol": "Modbus TCP",
-    "endpoint": "172.30.0.93:502",
+    "endpoint": "localhost:5593",
     "address": "unit 1 input register 210 (float32)"
    }
   },
@@ -265,7 +265,7 @@
     "app": "modbus-distillery",
     "preset": "acme-bardstown",
     "protocol": "Modbus TCP",
-    "endpoint": "172.30.0.93:502",
+    "endpoint": "localhost:5593",
     "address": "unit 1 input register 208 (float32)"
    }
   },
@@ -294,7 +294,7 @@
     "app": "modbus-distillery",
     "preset": "acme-bardstown",
     "protocol": "Modbus TCP",
-    "endpoint": "172.30.0.93:502",
+    "endpoint": "localhost:5593",
     "address": "unit 1 input register 216 (float32)"
    }
   },
@@ -323,7 +323,7 @@
     "app": "modbus-distillery",
     "preset": "acme-bardstown",
     "protocol": "Modbus TCP",
-    "endpoint": "172.30.0.93:502",
+    "endpoint": "localhost:5593",
     "address": "unit 1 input register 226 (float32)"
    }
   },
@@ -352,7 +352,7 @@
     "app": "modbus-distillery",
     "preset": "acme-bardstown",
     "protocol": "Modbus TCP",
-    "endpoint": "172.30.0.93:502",
+    "endpoint": "localhost:5593",
     "address": "unit 1 input register 604 (float32)"
    }
   },
@@ -381,7 +381,7 @@
     "app": "modbus-distillery",
     "preset": "acme-bardstown",
     "protocol": "Modbus TCP",
-    "endpoint": "172.30.0.93:502",
+    "endpoint": "localhost:5593",
     "address": "unit 1 input register 404 (float32)"
    }
   },
@@ -400,7 +400,7 @@
     "app": "modbus-distillery",
     "preset": "acme-bardstown",
     "protocol": "Modbus TCP",
-    "endpoint": "172.30.0.93:502",
+    "endpoint": "localhost:5593",
     "address": "unit 1 input register 406 (float32)"
    }
   },
@@ -419,7 +419,7 @@
     "app": "modbus-distillery",
     "preset": "acme-bardstown",
     "protocol": "Modbus TCP",
-    "endpoint": "172.30.0.93:502",
+    "endpoint": "localhost:5593",
     "address": "unit 1 input register 502 (float32)"
    }
   },
@@ -451,7 +451,7 @@
     "app": "opcua-food-plant",
     "preset": "dairy-plant",
     "protocol": "OPC UA",
-    "endpoint": "opc.tcp://172.30.0.11:4840",
+    "endpoint": "opc.tcp://localhost:4841",
     "address": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-RECEIVING/LINE-RCV/RCV01/MilkTemp"
    }
   },
@@ -483,7 +483,7 @@
     "app": "opcua-food-plant",
     "preset": "dairy-plant",
     "protocol": "OPC UA",
-    "endpoint": "opc.tcp://172.30.0.11:4840",
+    "endpoint": "opc.tcp://localhost:4841",
     "address": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-RECEIVING/LINE-SILO/SILO01/Level"
    }
   },
@@ -515,7 +515,7 @@
     "app": "opcua-food-plant",
     "preset": "dairy-plant",
     "protocol": "OPC UA",
-    "endpoint": "opc.tcp://172.30.0.11:4840",
+    "endpoint": "opc.tcp://localhost:4841",
     "address": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-RECEIVING/LINE-SILO/SILO01/Temp"
    }
   },
@@ -547,7 +547,7 @@
     "app": "opcua-food-plant",
     "preset": "dairy-plant",
     "protocol": "OPC UA",
-    "endpoint": "opc.tcp://172.30.0.11:4840",
+    "endpoint": "opc.tcp://localhost:4841",
     "address": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PROCESS/LINE-HTST/HTST01/HoldTubeTemp"
    }
   },
@@ -579,7 +579,7 @@
     "app": "opcua-food-plant",
     "preset": "dairy-plant",
     "protocol": "OPC UA",
-    "endpoint": "opc.tcp://172.30.0.11:4840",
+    "endpoint": "opc.tcp://localhost:4841",
     "address": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PROCESS/LINE-HTST/HTST01/TimingPumpFlow"
    }
   },
@@ -608,7 +608,7 @@
     "app": "opcua-food-plant",
     "preset": "dairy-plant",
     "protocol": "OPC UA",
-    "endpoint": "opc.tcp://172.30.0.11:4840",
+    "endpoint": "opc.tcp://localhost:4841",
     "address": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PROCESS/LINE-HTST/HOM01/Stage1Pressure"
    }
   },
@@ -627,7 +627,7 @@
     "app": "opcua-food-plant",
     "preset": "dairy-plant",
     "protocol": "OPC UA",
-    "endpoint": "opc.tcp://172.30.0.11:4840",
+    "endpoint": "opc.tcp://localhost:4841",
     "address": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/FILLER01/Mirror/CurMachSpeed"
    }
   },
@@ -656,7 +656,7 @@
     "app": "opcua-food-plant",
     "preset": "dairy-plant",
     "protocol": "OPC UA",
-    "endpoint": "opc.tcp://172.30.0.11:4840",
+    "endpoint": "opc.tcp://localhost:4841",
     "address": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/CW01/ActualWeight"
    }
   },
@@ -685,7 +685,7 @@
     "app": "opcua-food-plant",
     "preset": "dairy-plant",
     "protocol": "OPC UA",
-    "endpoint": "opc.tcp://172.30.0.11:4840",
+    "endpoint": "opc.tcp://localhost:4841",
     "address": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-WAREHOUSE/LINE-COLD/COLD01/RoomTemp"
    }
   },
@@ -714,7 +714,7 @@
     "app": "opcua-food-plant",
     "preset": "dairy-plant",
     "protocol": "OPC UA",
-    "endpoint": "opc.tcp://172.30.0.11:4840",
+    "endpoint": "opc.tcp://localhost:4841",
     "address": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-UTILITIES/LINE-REFRIG/NH3COMP01/DischargePressure"
    }
   },
@@ -743,7 +743,7 @@
     "app": "opcua-food-plant",
     "preset": "dairy-plant",
     "protocol": "OPC UA",
-    "endpoint": "opc.tcp://172.30.0.11:4840",
+    "endpoint": "opc.tcp://localhost:4841",
     "address": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-UTILITIES/LINE-STEAM/BOILER01/SteamPressure"
    }
   },
@@ -772,7 +772,7 @@
     "app": "opcua-food-plant",
     "preset": "dairy-plant",
     "protocol": "OPC UA",
-    "endpoint": "opc.tcp://172.30.0.11:4840",
+    "endpoint": "opc.tcp://localhost:4841",
     "address": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-UTILITIES/LINE-AIR/AIR01/HeaderPressure"
    }
   },
@@ -791,7 +791,7 @@
     "app": "opcua-food-plant",
     "preset": "dairy-plant",
     "protocol": "OPC UA",
-    "endpoint": "opc.tcp://172.30.0.11:4840",
+    "endpoint": "opc.tcp://localhost:4841",
     "address": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-UTILITIES/LINE-POWER/MCC01/PlantDemand"
    }
   },
@@ -810,7 +810,7 @@
     "app": "opcua-food-plant",
     "preset": "dairy-plant",
     "protocol": "OPC UA",
-    "endpoint": "opc.tcp://172.30.0.11:4840",
+    "endpoint": "opc.tcp://localhost:4841",
     "address": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PROCESS/LINE-CIP/CIP01/SupplyTemp"
    }
   },
@@ -832,7 +832,7 @@
     "app": "mqtt-auto-plant",
     "preset": "acme-spartanburg",
     "protocol": "MQTT (UNS JSON / Sparkplug B)",
-    "endpoint": "172.30.0.95:1883",
+    "endpoint": "localhost:1883",
     "address": "acme/spartanburg/press/press-line-1/State"
    }
   },
@@ -854,7 +854,7 @@
     "app": "mqtt-auto-plant",
     "preset": "acme-spartanburg",
     "protocol": "MQTT (UNS JSON / Sparkplug B)",
-    "endpoint": "172.30.0.95:1883",
+    "endpoint": "localhost:1883",
     "address": "acme/spartanburg/press/press-line-1/SPM"
    }
   },
@@ -883,7 +883,7 @@
     "app": "mqtt-auto-plant",
     "preset": "acme-spartanburg",
     "protocol": "MQTT (UNS JSON / Sparkplug B)",
-    "endpoint": "172.30.0.95:1883",
+    "endpoint": "localhost:1883",
     "address": "acme/spartanburg/press/press-line-1/TonnagePct"
    }
   },
@@ -902,7 +902,7 @@
     "app": "mqtt-auto-plant",
     "preset": "acme-spartanburg",
     "protocol": "MQTT (UNS JSON / Sparkplug B)",
-    "endpoint": "172.30.0.95:1883",
+    "endpoint": "localhost:1883",
     "address": "acme/spartanburg/press/press-line-1/LubeOilTemp"
    }
   },
@@ -931,7 +931,7 @@
     "app": "mqtt-auto-plant",
     "preset": "acme-spartanburg",
     "protocol": "MQTT (UNS JSON / Sparkplug B)",
-    "endpoint": "172.30.0.95:1883",
+    "endpoint": "localhost:1883",
     "address": "acme/spartanburg/body/underbody/WeldCurrent"
    }
   },
@@ -950,7 +950,7 @@
     "app": "mqtt-auto-plant",
     "preset": "acme-spartanburg",
     "protocol": "MQTT (UNS JSON / Sparkplug B)",
-    "endpoint": "172.30.0.95:1883",
+    "endpoint": "localhost:1883",
     "address": "acme/spartanburg/body/biw-line/BodiesPerHour"
    }
   },
@@ -988,7 +988,7 @@
     "app": "mqtt-auto-plant",
     "preset": "acme-spartanburg",
     "protocol": "MQTT (UNS JSON / Sparkplug B)",
-    "endpoint": "172.30.0.95:1883",
+    "endpoint": "localhost:1883",
     "address": "acme/spartanburg/paint/pretreatment/BathTemp"
    }
   },
@@ -1017,7 +1017,7 @@
     "app": "mqtt-auto-plant",
     "preset": "acme-spartanburg",
     "protocol": "MQTT (UNS JSON / Sparkplug B)",
-    "endpoint": "172.30.0.95:1883",
+    "endpoint": "localhost:1883",
     "address": "acme/spartanburg/paint/ecoat/Voltage"
    }
   },
@@ -1055,7 +1055,7 @@
     "app": "mqtt-auto-plant",
     "preset": "acme-spartanburg",
     "protocol": "MQTT (UNS JSON / Sparkplug B)",
-    "endpoint": "172.30.0.95:1883",
+    "endpoint": "localhost:1883",
     "address": "acme/spartanburg/paint/ecoat-oven/Temperature"
    }
   },
@@ -1093,7 +1093,7 @@
     "app": "mqtt-auto-plant",
     "preset": "acme-spartanburg",
     "protocol": "MQTT (UNS JSON / Sparkplug B)",
-    "endpoint": "172.30.0.95:1883",
+    "endpoint": "localhost:1883",
     "address": "acme/spartanburg/paint/booth-base/Temperature"
    }
   },
@@ -1131,7 +1131,7 @@
     "app": "mqtt-auto-plant",
     "preset": "acme-spartanburg",
     "protocol": "MQTT (UNS JSON / Sparkplug B)",
-    "endpoint": "172.30.0.95:1883",
+    "endpoint": "localhost:1883",
     "address": "acme/spartanburg/paint/booth-base/Humidity"
    }
   }

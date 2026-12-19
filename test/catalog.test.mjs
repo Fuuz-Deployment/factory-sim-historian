@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { APPS, CATALOG_FILE, catalogText } from '../tools/make-catalog.mjs';
 import { SITES, TAGS } from '../src/plants.mjs';
-import { tagInserts } from '../src/schema.mjs';
+import { tagLines, CATALOG_TS } from '../src/schema.mjs';
+import { parseIlp } from './lp.mjs';
 import { catalog } from './lib.mjs';
 
 const presetsHere = SITES.every(s => fs.existsSync(path.join(APPS, s.app, 'presets', `${s.preset}.json`)));
@@ -28,8 +29,14 @@ test('three sites, 41 tags, every one modelled, names as the simulators show the
   assert.equal(new Set(catalog.tags.map(t => t.site + t.tag)).size, 41, 'unique per site');
 });
 
-test('the tags table INSERTs quote strings and write NULL for missing limits', () => {
-  const sql = tagInserts(catalog);
-  assert.equal(sql.length, 5);
-  assert.match(sql[0], /^INSERT INTO tags VALUES \('BARDSTOWN', 'Cooker', 'Cooker\.MashTemp', 'degC', '', 'float32', 2, 0, 110, NULL, 102, 'modbus-distillery'/);
+test('the tags table as line protocol: strings quoted, decimals an integer, missing limits left out', () => {
+  const lines = tagLines(catalog);
+  assert.equal(lines.length, 41);
+  const [p] = parseIlp(lines[0]);
+  assert.equal(p.table, 'tags');
+  assert.deepEqual(p.tags, { site: 'BARDSTOWN', asset: 'Cooker', tag: 'Cooker.MashTemp' });
+  assert.deepEqual([p.fields.unit.v, p.fields.data_type.v, p.fields.decimals, p.fields.range_lo, p.fields.range_hi.v, p.fields.alarm_hi.v, p.fields.source_app.v],
+    ['degC', 'float32', { type: 'LONG', v: 2 }, { type: 'DOUBLE', v: 0 }, 110, 102, 'modbus-distillery']);
+  assert.equal(p.fields.alarm_lo, undefined);
+  assert.equal(p.ts, CATALOG_TS);
 });

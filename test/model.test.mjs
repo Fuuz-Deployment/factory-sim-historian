@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createModel, minuteOf } from '../src/model.mjs';
 import { line, historyLine, eventLine } from '../src/ilp.mjs';
-import { parseIlp } from './stub.mjs';
+import { parseIlp } from './lp.mjs';
 import { model, catalog, M0, M1 } from './lib.mjs';
 
 const day = iso => minuteOf(Date.parse(iso));
@@ -93,7 +93,9 @@ test('line protocol: escaping, integers, strings, nanosecond timestamps', () => 
     't,a=x\\ y\\,z\\=1 v=1.5,n=600i,s="say \\"hi\\"" 1764547200000000000');
   const r = { ts: Date.parse('2026-11-24T00:00:00Z'), site: 'SPARTANBURG', asset: 'PL1', tag: 'PL1/SPM', value: 11.4, unit: 'SPM', quality: 'GOOD' };
   const [p] = parseIlp(historyLine(r, 'seed'));
-  assert.deepEqual([p.table, p.symbols, p.fields.value.v, p.ts], ['tag_history', { site: 'SPARTANBURG', asset: 'PL1', tag: 'PL1/SPM', unit: 'SPM', quality: 'GOOD', source: 'seed' }, 11.4, r.ts]);
+  /* only the identity is tags (a re-write of the same time, site and tag replaces the row); unit, quality and source are fields */
+  assert.deepEqual([p.table, p.tags, p.fields.value.v, p.fields.unit.v, p.fields.quality.v, p.fields.source.v, p.ts],
+    ['tag_history', { site: 'SPARTANBURG', asset: 'PL1', tag: 'PL1/SPM' }, 11.4, 'SPM', 'GOOD', 'seed', r.ts]);
   const e = eventLine({ ts: r.ts, site: 'DETROIT', asset: 'COLD01', tag: null, kind: 'comm', state: 'LOST', severity: 700, code: 'COMM', message: 'Communication with COLD01 lost', value: null }, 'seed');
-  assert.equal(e, `events,site=DETROIT,asset=COLD01,kind=comm,state=LOST,code=COMM,source=seed severity=700i,message="Communication with COLD01 lost" ${r.ts}000000`);
+  assert.equal(e, `events,site=DETROIT,asset=COLD01,kind=comm,state=LOST code="COMM",severity=700i,message="Communication with COLD01 lost",source="seed" ${r.ts}000000`);
 });

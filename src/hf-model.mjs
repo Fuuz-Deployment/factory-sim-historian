@@ -1,7 +1,7 @@
 /*
  * The high-rate model: condition monitoring of the motors and pumps at SPARTANBURG, sampled 10 times a second (the
  * rate a vibration or power monitor hands to an edge historian), for the edge data reduction scenario. Raw samples
- * stay on-prem in QuestDB (table tag_raw, a few hours); an edge flow on the gateway aggregates them every few minutes
+ * stay on-prem in InfluxDB (table tag_raw, a few hours); an edge flow on the gateway aggregates them every few minutes
  * and only the aggregates go to Fuuz (sims/apps/historian/fuuz-edge).
  *
  *   const m = createHfModel({ seed, assets: 8, rateHz: 10 });
